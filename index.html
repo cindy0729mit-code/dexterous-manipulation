@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From Human Motion to Robotic Dexterity</title>
+<meta name="description" content="Human-to-robot motion transfer for dexterous manipulation, from simulated grasping to coordinated control of a Wuji Hand and robotic arm.">
+<link rel="icon" href="hand.svg">
+<link rel="preload" href="Fraunces_400Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="Fraunces_400Regular_Italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7c0-1 .94-1.55 1.8-1l12 7.3c.8.48.8 1.52 0 2l-12 7.3c-.86.55-1.8 0-1.8-1Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.4" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+<div class="wrap navrow">
+<a class="brand" href="#overview"><img src="hand.svg" width="35" height="35" alt="">Xiaodi Qin</a>
+<button class="showreel" data-demo="pen"><svg aria-hidden="true"><use href="#play"/></svg>Watch demos</button>
+<button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><svg><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<nav id="nav" aria-label="Project sections">
+<a href="#overview" aria-current="location">Overview</a><a href="#system">System</a><a href="#design">Design</a><a href="#capture">Motion capture</a><a href="#deployment">Deployment</a>
+</nav>
+</div>
+</header>
+<main>
+<section id="overview" class="wrap hero">
+<div class="lead">
+<h1>From Human Motion <span>to <em>Robotic Dexterity</em></span></h1>
+<p>Transferring finger and wrist movements from human demonstrations to a Wuji Hand and robotic arm.</p>
+</div>
+<div class="strip" role="group" aria-label="Selected views from the project">
+<div class="shot">
+<button class="open-frame" aria-label="Enlarge hand reconstruction">
+<img src="overlay.png" width="924" height="656" alt="White hand mesh overlaid on a human hand holding a marked pen">
+<span>Hand reconstruction</span></button>
+<svg class="magnify" aria-hidden="true"><use href="#expand"/></svg>
+</div>
+<div class="shot tracking">
+<button class="open-frame" data-demo="tracking" aria-label="View full 3D tracking video">
+<video muted playsinline loop poster="tracking.jpg" preload="auto" src="tracking.mp4" aria-hidden="true"></video>
+<span>3D hand tracking</span></button>
+<button class="toggle" aria-label="Play 3D hand tracking"><svg aria-hidden="true"><use href="#play"/></svg></button>
+</div>
+<div class="shot pen">
+<button class="open-frame" data-demo="pen" aria-label="View full robot execution video">
+<video muted playsinline loop poster="pen.jpg" preload="auto" src="pen.mp4" aria-hidden="true"></video>
+<span>Robot execution</span></button>
+<button class="toggle" aria-label="Play robot execution"><svg aria-hidden="true"><use href="#play"/></svg></button>
+</div>
+</div>
+</section>
+<section id="system">
+<div class="wrap">
+<div class="introduction">
+<h2>System framework</h2>
+<p>HOCap provided hand and object poses in a common 3D frame to test retargeting and reinforcement learning on grasping. In pen-spinning recordings, depth errors made fingertip contact difficult to locate. The revised setup used visual–inertial tracking for the hand and retained ArUco markers for the pen.</p>
+</div>
+<figure class="framework">
+<a href="framework.svg" target="_blank" rel="noopener" aria-label="Open the motion transfer framework at full size">
+<picture>
+<source media="(max-width: 800px)" srcset="framework-mobile.svg" width="520" height="1720">
+<img src="framework.svg" width="1530" height="478" loading="lazy" alt="Three iterations of pose acquisition. The third combines stereo vision and glove IMUs for the hand and keeps ArUco markers for the pen. TopoRetarget maps hand and object poses to a reference trajectory for policy training. The pen example shows a 21-point alignment check. The policy selects actions and receives observations and rewards. The two examples show a simulated grasp and the Wuji Hand rotating a pen on hardware.">
+</picture>
+</a>
+</figure>
+</div>
+</section>
+<section class="wrap row test">
+<div class="copy"><div class="eyebrow">Simulation</div><h2>Learning to grasp</h2>
+<p>TopoRetarget converted human hand poses from HOCap demonstrations into joint trajectories for the robotic hand. These trajectories guided reinforcement learning in simulation. The trained policy enabled the hand to grasp the objects shown in the demonstrations.</p>
+<p>Small errors in finger placement still allowed a stable grasp. During pen spinning, a similar error could cause a fingertip to miss the pen as it passed from one finger to the next.</p></div>
+<figure><video class="clip" controls playsinline muted preload="none" width="960" height="400" src="grasp.mp4" poster="grasp.jpg" aria-label="Human demonstration alongside simulated robot grasps"></video><figcaption>Human demonstration on the left and simulated grasps on the right.</figcaption></figure>
+</section>
+<section class="wrap chapter" id="design">
+<div class="eyebrow">Mechanical design</div>
+<h2>Designing a trackable pen</h2>
+<p class="intro">A single marker can rotate out of view as a pen spins. Three pen prototypes designed in SolidWorks feature triangular prisms at both ends. Each prism provides three flat faces for ArUco markers, so another marker can come into view as the pen turns.</p>
+<div class="pair rig">
+<figure><img width="1674" height="1279" src="pens.jpg" loading="lazy" alt="Three white pens with square black and white markers mounted on their triangular end pieces"><figcaption><strong>Pen prototypes.</strong> All three sizes use triangular ends to support markers on multiple faces.</figcaption></figure>
+<figure><img width="1279" height="1706" src="tripod.jpg" loading="lazy" alt="RealSense D405 mounted on a tripod above the pens on a laboratory workbench"><figcaption><strong>Capture setup.</strong> A tripod-mounted Intel RealSense D405 recorded the pen-spinning demonstrations for this project.</figcaption></figure>
+</div>
+</section>
+<section id="capture" class="band">
+<div class="wrap chapter">
+<div class="eyebrow">Motion capture</div>
+<h2>Reconstructing hand–object contact</h2>
+<div class="row">
+<div class="copy"><h3>Hand tracking under occlusion</h3>
+<p>When fingers crossed or the pen obscured a fingertip, HaMeR sometimes misplaced the hidden fingertip. In the recorded sequences, Dyn-HaMR produced smoother fingertip trajectories through these occlusions.</p></div>
+<figure><img width="924" height="656" src="overlay.png" loading="lazy" alt="A white reconstructed hand mesh superimposed on a hand holding the marked pen"><figcaption>HaMeR mesh overlaid on the camera image.</figcaption></figure>
+</div>
+<div class="row transfer" id="depth">
+<div class="copy"><h3>Aligning the hand and pen in depth</h3>
+<p>A fingertip could appear to touch the pen in an RGB image even when the 3D reconstruction placed it in front of or behind the pen.</p>
+<p>The system combined hand and pen poses estimated from RGB images with depth measurements from the RealSense D405 to refine their relative depth. This reduced the mismatch, but some sequences still required manual adjustment to align the fingertips with the pen.</p></div>
+<figure><img width="1339" height="1044" src="keypoints.png" loading="lazy" alt="A hand model holding a pen, with offsets between corresponding landmarks on the MANO and Wuji Hand models"><figcaption>After depth correction and retargeting, some of the 21 corresponding landmarks on the MANO and Wuji Hand models remained misaligned.</figcaption></figure>
+</div>
+<div class="row glove">
+<div class="copy"><h3>IMU-based motion capture</h3><p>A glove equipped with 16 inertial measurement units (IMUs) tracked finger motion during occlusion. The orientation estimates drifted over time and were sensitive to magnetic interference.</p>
+<h3>Visual–inertial tracking</h3>
+<p>A head-mounted stereo camera tracked visual markers attached to the glove sensors. Visual observations of the markers helped correct drift in the hand pose estimate, while the IMUs tracked motion between frames.</p></div>
+<div class="pair"><figure><img width="1595" height="1080" src="gloves.jpg" loading="lazy" alt="A pair of sensor gloves beside the head-mounted camera"><figcaption>Gloves with exposed sensors.</figcaption></figure><figure><img width="1706" height="1279" src="markers.jpg" loading="lazy" alt="Black and white markers attached to the finger segments of the data gloves"><figcaption>Markers on the sensors.</figcaption></figure></div>
+</div>
+<div class="pair outputs">
+<figure><img width="2517" height="1606" src="stereo.png" loading="lazy" alt="Left and right camera views of the gloved hand in the tracking software"><figcaption>First-person stereo views of the glove.</figcaption></figure>
+<figure><video class="clip" controls muted playsinline preload="none" width="1080" height="694" poster="tracking.jpg" src="tracking.mp4" aria-label="A tracked hand skeleton flexes in a 3D coordinate frame"></video><figcaption>Reconstructed finger motion in 3D.</figcaption></figure>
+</div>
+</div>
+</section>
+<section id="deployment" class="wrap chapter">
+<div class="eyebrow">Hardware</div>
+<h2>Coordinating the hand and arm</h2>
+<div class="pair hardware">
+<figure><video class="clip" controls muted playsinline preload="none" width="568" height="320" poster="hand.jpg" src="hand.mp4" aria-label="Wuji Hand moving alongside a laptop displaying human hand tracking"></video><figcaption>Finger motion alongside the tracking display.</figcaption></figure>
+<figure><video class="clip" controls muted playsinline preload="none" width="320" height="568" poster="pen.jpg" src="pen.mp4" aria-label="Full view of the arm-mounted Wuji Hand manipulating the pen"></video><figcaption>Pen rotation on the arm-mounted hand.</figcaption></figure>
+</div>
+<div class="pair commands">
+<div class="copy"><h3>Finger joint control</h3><p>The control interface converts retargeted finger joint positions into commands for the Wuji Hand driver.</p></div>
+<div class="copy"><h3>Wrist pose transfer</h3><p>The system transforms each human wrist pose into a target pose for the arm’s end effector. It sends these targets to the arm controller through ROS 2 to coordinate wrist and finger motion.</p></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><div><strong>Xiaodi Qin</strong><p>Intelligent Manufacturing Engineering<span class="separator"> · </span><span class="university">Southwest Jiaotong University</span></p></div><a href="#overview">Back to top</a></div></footer>
+<dialog aria-labelledby="mediaTitle">
+<div class="dialogtop"><h3 id="mediaTitle"></h3><button aria-label="Close" class="close"><svg><use href="#close"/></svg></button></div>
+<div class="stage"></div>
+<div class="options" aria-label="Choose a demonstration"><button data-demo="pen">Pen manipulation</button><button data-demo="hand">Finger motion</button><button data-demo="grasp">Simulated grasp</button><button data-demo="tracking">3D tracking</button></div>
+</dialog>
+</body></html>
