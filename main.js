@@ -17,23 +17,40 @@ addEventListener('resize',setActive)
 setActive()
 const dialog=one('dialog'), stage=one('.stage'), options=one('.options')
 const clips=all('.clip'), previews=all('.shot video')
+const videos=[...previews,...clips]
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-const allowed=new Set(motion.matches?[]:previews), visible=new Set()
+const visible=new Set(), pausedByUser=new Set(), autoPaused=new Set()
 function play(v){v.play().catch(()=>{})}
+function pauseForPage(v){
+  if(v.paused)return
+  autoPaused.add(v)
+  v.pause()
+}
 function refresh(){
-  const active=!dialog.open && !document.hidden && clips.every(c=>c.paused)
-  for(const v of previews){
-    if(active && allowed.has(v) && visible.has(v))play(v)
-    else v.pause()
+  for(const v of videos){
+    if(dialog.open || document.hidden || !visible.has(v)){
+      pauseForPage(v)
+    }else if(v.paused && !motion.matches && !pausedByUser.has(v)){
+      play(v)
+    }
   }
 }
 const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
-    if(entry.intersectionRatio>.1)visible.add(entry.target)
+    if(entry.intersectionRatio>=.15)visible.add(entry.target)
     else visible.delete(entry.target)
   }
   refresh()
-},{threshold:[0,.1,.25]})
+},{threshold:.15})
+for(const v of videos){
+  v.muted=true
+  v.loop=true
+  v.addEventListener('pause',()=>{
+    if(!autoPaused.delete(v) && v.paused)pausedByUser.add(v)
+  })
+  v.addEventListener('play',()=>pausedByUser.delete(v))
+  observer.observe(v)
+}
 for(const v of previews){
   const shot=v.closest('.shot'), toggle=shot.querySelector('.toggle')
   const name=shot.querySelector('span').textContent
@@ -42,24 +59,18 @@ for(const v of previews){
     toggle.querySelector('use').setAttribute('href',v.paused?'#play':'#pause')
   }
   v.onplay=v.onpause=update
-  toggle.onclick=()=>{
-    if(v.paused){clips.forEach(c=>c.pause());allowed.add(v);play(v)}
-    else {allowed.delete(v);v.pause()}
-  }
-  observer.observe(v)
+  toggle.onclick=()=>v.paused?play(v):v.pause()
 }
-motion.addEventListener('change',()=>{previews.forEach(v=>motion.matches?allowed.delete(v):allowed.add(v));refresh()})
-document.addEventListener('visibilitychange',refresh)
-clips.forEach(v=>{
-  v.onplay=()=>{clips.forEach(other=>{if(other!==v)other.pause()});refresh()}
-  v.onpause=refresh
+motion.addEventListener('change',()=>{
+  if(motion.matches)videos.forEach(pauseForPage)
+  else refresh()
 })
+document.addEventListener('visibilitychange',refresh)
 function openStage(title,el,isMovie){
   one('#mediaTitle').textContent=title
   stage.replaceChildren(el)
   options.hidden=!isMovie
   if(!dialog.open)dialog.showModal()
-  clips.forEach(v=>v.pause())
   refresh()
 }
 function watch(key,from=0){
